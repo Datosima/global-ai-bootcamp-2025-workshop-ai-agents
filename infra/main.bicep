@@ -43,7 +43,7 @@ param modelSkuName string = 'GlobalStandard'
 param modelCapacity int = 140
 
 @description('Model deployment location. If you want to deploy an Azure AI resource/model in different location than the rest of the resources created.')
-param modelLocation string = 'eastus2'
+param modelLocation string = 'westus'
 
 // Variables
 var name = toLower('${aiHubName}')
