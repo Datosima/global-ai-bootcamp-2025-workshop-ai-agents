@@ -8,6 +8,8 @@ from azure.ai.projects.models import (
     MessageStatus,
     RunStep,
     RunStepDeltaChunk,
+    RunStepDeltaCodeInterpreterToolCall,
+    RunStepDeltaToolCallObject,
     RunStepStatus,
     ThreadMessage,
     ThreadRun,
@@ -52,7 +54,11 @@ class StreamEventHandler(AsyncAgentEventHandler[str]):
         # self.util.log_msg_purple(f"RunStep type: {step.type}, Status: {step.status}")
 
     async def on_run_step_delta(self, delta: RunStepDeltaChunk) -> None:
-        pass
+        if delta.delta.step_details and isinstance(delta.delta.step_details, RunStepDeltaToolCallObject):
+            for tool_call in delta.delta.step_details.tool_calls or []:
+                if isinstance(tool_call, RunStepDeltaCodeInterpreterToolCall) and tool_call.code_interpreter:
+                    if tool_call.code_interpreter.input:
+                        self.util.log_token_blue(tool_call.code_interpreter.input)
 
     async def on_error(self, data: str) -> None:
         print(f"An error occurred. Data: {data}")
